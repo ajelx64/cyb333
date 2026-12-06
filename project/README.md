@@ -6,6 +6,6 @@ Scan hosts you are authorized to test, then rank every vulnerability by real-wor
 
 > **Legal notice:** only scan systems you own or have written permission to test.
 
-Status: in development. Design: `docs/design/`. Plan: `docs/plans/`.
+Status: in development. Design: docs/design/. Decisions: docs/decisions.md.
 
 "This product uses the NVD API but is not endorsed or certified by the NVD." 
