@@ -16,6 +16,7 @@ Each entry records what was decided and why. Added as decisions are made.
 | D9 | Report template lives inside the package | A pipx install only ships files inside the package. |
 | D10 | Parse Nmap XML with the standard library, not defusedxml | The XML is Nmap's own output file, and Python 3.12's bundled expat does not fetch external entities and limits entity expansion (billion laughs). defusedxml would add a dependency for no added protection here. Revisit if vt ever imports XML from other sources. |
 | D11 | ruff rule set pinned in pyproject.toml | ruff 0.16 widened its default rules; pinning keeps lint results the same on every machine. |
+| D12 | Stage documents are created as 0600, not tightened after writing | Writing first and calling chmod afterward leaves a moment where another local user can read a file that lists hosts and their weaknesses. `os.open` with mode 0600 closes that window; `fchmod` covers a file that already existed with looser permissions. |
 
 ## Dependencies
 
