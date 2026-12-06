@@ -29,3 +29,12 @@ def test_unknown_keys_are_ignored(tmp_path):
     path.write_text('{"meta": {}, "findings": [{"host": "h", "port": 1, "extra": true}]}', encoding="utf-8")
     _, findings = load_doc(path)
     assert findings == [Finding(host="h", port=1)]
+
+
+def test_existing_file_is_tightened_to_owner_only(tmp_path):
+    """Saving over an existing world-readable file leaves it owner-only (D12)."""
+    path = tmp_path / "scan.json"
+    path.write_text("old", encoding="utf-8")
+    path.chmod(0o644)
+    save_doc(path, {}, [])
+    assert (path.stat().st_mode & 0o777) == 0o600
