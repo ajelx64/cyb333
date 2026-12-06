@@ -1,0 +1,41 @@
+# file: pyproject.toml
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vulntriage"
+version = "0.1.0"
+description = "Scan authorized hosts and rank vulnerabilities by real-world risk (CISA KEV, FIRST EPSS, NVD CVSS)."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "requests>=2.31",
+  "papermill>=2.5",
+  "nbconvert>=7.0",
+  "ipykernel>=6.0",
+  "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.5"]
+
+[project.scripts]
+vt = "vulntriage.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+vulntriage = ["templates/*.ipynb"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+# Pinned so a newer ruff release cannot change what "clean" means (see D11).
+select = ["E", "F", "W", "I", "B", "UP"]

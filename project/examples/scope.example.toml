@@ -1,0 +1,18 @@
+# file: examples/scope.example.toml
+# Copy to scope.toml (git-ignored) and fill in. vt refuses to scan anything not listed here.
+
+[authorization]
+owner = "Owner of the systems being scanned"
+approved_by = "Person who approved the scan"
+reference = "Written approval or ticket ID"
+expires = 2026-12-31          # scans are refused after this date
+
+[targets]
+hosts = ["127.0.0.1"]         # IP addresses or hostnames, matched exactly
+networks = []                 # CIDR ranges, /24 or smaller, e.g. "192.168.56.0/28"
+
+# Optional overrides for the tier thresholds (defaults shown).
+# [scoring]
+# epss_threshold = 0.10
+# critical_cvss = 9.0
+# high_cvss = 7.0
