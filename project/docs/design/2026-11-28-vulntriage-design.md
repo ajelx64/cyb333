@@ -1,8 +1,9 @@
 # vulntriage: Design Spec
 
 Date: 2026-11-28
-Status: Approved design, pending implementation plan
-Repository: `cyb333/project/` (private), built public-ready for a later extraction to its own public repository
+Status: Approved design; implementation plan written
+Repository: `project/` in the public course repository `ajelx64/cyb333`, so the instructor can follow
+progress commit by commit. It can be split off to its own `vulntriage` repository at v1.0.
 
 ## 1. Purpose
 
@@ -105,8 +106,8 @@ required. No exploit scripts, OS fingerprinting, or UDP scanning.
 - `.gitignore` covers `scope.toml`, `.env`, `scans/`, `reports/`, and `.cache/` from the first commit.
 - Scan and report files are written with mode `0600`.
 - `SECURITY.md` states responsible-use and legal terms.
-- Before publication: run `gitleaks` across the full history, then extract with
-  `git subtree split --prefix=project`.
+- The course repository is public, so every push is preceded by a secrets check across the full
+  history. At v1.0 the project can be split off with `git subtree split --prefix=project`.
 
 ## 6. Enrichment
 

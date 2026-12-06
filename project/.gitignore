@@ -1,0 +1,15 @@
+# file: .gitignore
+*-vulntriage-plan.md
+# Real targets, secrets, and scan output never enter git; this repo is public.
+scope.toml
+.env
+scans/
+reports/
+.cache/
+# Build and tool clutter
+*.egg-info/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.claude/
