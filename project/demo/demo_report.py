@@ -24,7 +24,7 @@ findings = [
 thresholds = Thresholds()
 scored = score_findings(findings, thresholds)
 meta = {
-    "tool_version": "0.1.0",
+    "tool_version": "1.0.0",
     "tool_commit": "sample",
     "authorization": {"owner": "Lab owner (sample data)", "approved_by": "Aaron Jay Elamparo",
                       "reference": "SAMPLE DATA - not a live scan", "expires": "2026-12-31"},

@@ -6,4 +6,4 @@ import vulntriage
 
 def test_version_is_set():
     """The version string is what pyproject.toml declares."""
-    assert vulntriage.__version__ == "0.1.0"
+    assert vulntriage.__version__ == "1.0.0"
