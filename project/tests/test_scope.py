@@ -91,3 +91,11 @@ def test_expires_with_a_time_is_compared_as_a_date(tmp_path):
 
 
 
+
+
+def test_scoring_table_checked_when_scope_loads(tmp_path):
+    """Bad [scoring] values stop the run when the scope loads, before any scan starts."""
+    good = load_scope(write(tmp_path, VALID + "\n[scoring]\nepss_threshold = 0.05\n"), today=TODAY)
+    assert good.scoring == {"epss_threshold": 0.05}
+    with pytest.raises(ScopeError, match="scoring"):
+        load_scope(write(tmp_path, VALID + "\n[scoring]\nepss_threshold = 5\n"), today=TODAY)

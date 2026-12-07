@@ -14,6 +14,8 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from pathlib import Path
 
+from .score import Thresholds
+
 REQUIRED_AUTH = ("owner", "approved_by", "reference", "expires")
 # 256 addresses is a /24; larger ranges are refused so a typo cannot become a sweep.
 MAX_NETWORK_ADDRESSES = 256
@@ -83,6 +85,11 @@ def load_scope(path: Path, today: date | None = None) -> Scope:
         networks.append(net)
     if not hosts and not networks:
         raise ScopeError("scope lists no targets")
+    # Step 4: scoring cut-offs are checked now, so a typo stops the run before any scan
+    try:
+        Thresholds.from_mapping(data.get("scoring"))
+    except ValueError as exc:
+        raise ScopeError(f"invalid [scoring] in scope: {exc}") from None
     return Scope(authorization=auth, hosts=hosts, networks=networks, scoring=data.get("scoring", {}))
 
 
