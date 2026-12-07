@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vulntriage"
-version = "0.1.0"
+version = "1.0.0"
 description = "Scan authorized hosts and rank vulnerabilities by real-world risk (CISA KEV, FIRST EPSS, NVD CVSS)."
 readme = "README.md"
 requires-python = ">=3.12"

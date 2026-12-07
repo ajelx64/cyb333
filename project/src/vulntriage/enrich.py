@@ -42,7 +42,7 @@ class Http:
         import requests
 
         self._session = requests.Session()
-        self._session.headers["User-Agent"] = "vulntriage/0.1"
+        self._session.headers["User-Agent"] = "vulntriage/1.0"
         self.timeout = timeout
         # Network errors, HTTP error codes, and bad JSON (ValueError) are retried; bugs are not.
         self._retryable = (requests.RequestException, ValueError)
