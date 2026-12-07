@@ -13,4 +13,6 @@ __pycache__/
 .ruff_cache/
 .ipynb_checkpoints/
 .claude/
-demo/ # This is a demo folder with sample data, not part of the actual tool.
+# Demo output from sample data, not part of the tool
+demo/run/
+demo/reports/
