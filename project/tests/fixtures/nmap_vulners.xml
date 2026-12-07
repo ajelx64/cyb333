@@ -1,0 +1,54 @@
+<!-- file: tests/fixtures/nmap_vulners.xml -->
+<nmaprun scanner="nmap" args="nmap -sT -sV --script vulners" version="7.94">
+  <host>
+    <status state="up"/>
+    <address addr="192.168.56.10" addrtype="ipv4"/>
+    <hostnames><hostname name="lab-server.local" type="user"/></hostnames>
+    <ports>
+      <port protocol="tcp" portid="22">
+        <state state="open"/>
+        <service name="ssh" product="OpenSSH" version="7.4"/>
+        <script id="vulners" output="...">
+          <table key="cpe:/a:openbsd:openssh:7.4">
+            <table>
+              <elem key="id">CVE-2023-38408</elem>
+              <elem key="cvss">9.8</elem>
+              <elem key="type">cve</elem>
+              <elem key="is_exploit">false</elem>
+            </table>
+            <table>
+              <elem key="id">EDB-ID:45233</elem>
+              <elem key="cvss">5.0</elem>
+              <elem key="type">exploitdb</elem>
+              <elem key="is_exploit">true</elem>
+            </table>
+            <table>
+              <elem key="id">CVE-2023-38408</elem>
+              <elem key="cvss">9.8</elem>
+              <elem key="type">cve</elem>
+              <elem key="is_exploit">false</elem>
+            </table>
+          </table>
+        </script>
+      </port>
+      <port protocol="tcp" portid="80">
+        <state state="open"/>
+        <service name="http" product="Apache httpd" version="2.4.49"/>
+        <script id="vulners" output="...">
+          <table key="cpe:/a:apache:http_server:2.4.49">
+            <table>
+              <elem key="id">CVE-2021-41773</elem>
+              <elem key="cvss">7.5</elem>
+              <elem key="type">cve</elem>
+              <elem key="is_exploit">true</elem>
+            </table>
+          </table>
+        </script>
+      </port>
+      <port protocol="tcp" portid="443">
+        <state state="closed"/>
+        <service name="https"/>
+      </port>
+    </ports>
+  </host>
+</nmaprun>
