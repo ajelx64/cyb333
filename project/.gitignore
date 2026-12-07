@@ -13,3 +13,6 @@ __pycache__/
 .ruff_cache/
 .ipynb_checkpoints/
 .claude/
+# Demo output from sample data, not part of the tool
+demo/run/
+demo/reports/
