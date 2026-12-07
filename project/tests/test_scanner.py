@@ -31,3 +31,11 @@ def test_missing_nmap_gives_install_hint(monkeypatch):
     monkeypatch.setattr(scanner.shutil, "which", lambda name: None)
     with pytest.raises(ScanError, match="apt install nmap"):
         scanner.nmap_version()
+
+
+def test_targets_follow_end_of_options_marker(tmp_path):
+    """Targets come after "--", so Nmap can never read one as an option."""
+    cmd = build_command(["192.168.56.10", "lab-server.local"], tmp_path / "scan.xml")
+    assert cmd[-3:] == ["--", "192.168.56.10", "lab-server.local"]
+
+

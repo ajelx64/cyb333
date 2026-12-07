@@ -72,3 +72,22 @@ def test_missing_file_is_scope_error(tmp_path):
     with pytest.raises(ScopeError, match="not found"):
         load_scope(tmp_path / "nope.toml", today=TODAY)
 
+
+@pytest.mark.parametrize(
+    "host", ["10.0.0.0/8", "10.0-255.0-255.1-254", "lab.local/16", "--script=http-brute"]
+)
+def test_host_that_is_not_one_address_or_name_refused(tmp_path, host):
+    """Ranges and option-like strings are refused in hosts, so they cannot get past the /24 cap."""
+    with pytest.raises(ScopeError, match="invalid host"):
+        load_scope(write(tmp_path, VALID.replace('"127.0.0.1"', f'"{host}"')), today=TODAY)
+
+
+def test_expires_with_a_time_is_compared_as_a_date(tmp_path):
+    """TOML reads 2026-12-31T00:00:00 as a datetime; it must be checked like a date, not crash."""
+    path = write(tmp_path, VALID.replace("expires = 2026-12-31", "expires = 2026-12-31T00:00:00"))
+    load_scope(path, today=TODAY)
+    with pytest.raises(ScopeError, match="expired"):
+        load_scope(path, today=date(2027, 1, 1))
+
+
+

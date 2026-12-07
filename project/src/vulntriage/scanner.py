@@ -28,7 +28,7 @@ def build_command(targets: list[str], xml_out: Path, ports: str | None = None) -
     if ports:
         cmd += ["-p", ports]
     cmd += ["-oX", str(xml_out)]
-    return cmd + targets
+    return [*cmd, "--", *targets]
 
 
 def nmap_version() -> str:

@@ -8,14 +8,18 @@ left to memory. Called by cli.py before any packet is sent. Depends on: standard
 from __future__ import annotations
 
 import ipaddress
+import re
 import tomllib
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 REQUIRED_AUTH = ("owner", "approved_by", "reference", "expires")
 # 256 addresses is a /24; larger ranges are refused so a typo cannot become a sweep.
 MAX_NETWORK_ADDRESSES = 256
+
+# One DNS name whose last label starts with a letter, so Nmap ranges such as 10.0-255.0.1 fail.
+HOSTNAME_RE = re.compile(r"([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)*[a-z]([a-z0-9-]*[a-z0-9])?")
 
 
 class ScopeError(Exception):
@@ -55,6 +59,8 @@ def load_scope(path: Path, today: date | None = None) -> Scope:
     if missing:
         raise ScopeError(f"authorization is missing: {', '.join(missing)}")
     expires = auth["expires"]
+    if isinstance(expires, datetime):
+        expires = expires.date()  # datetime is a subclass of date but cannot be compared to one
     if not isinstance(expires, date):
         raise ScopeError("authorization.expires must be a date such as 2026-12-31")
     if expires < (today or date.today()):
@@ -63,6 +69,9 @@ def load_scope(path: Path, today: date | None = None) -> Scope:
     # Step 3: targets, with the network size cap
     targets = data.get("targets", {})
     hosts = [str(h).strip().lower() for h in targets.get("hosts", [])]
+    for host in hosts:
+        if not is_single_host(host):
+            raise ScopeError(f"invalid host in scope: {host!r} (list ranges under networks)")
     networks = []
     for text in targets.get("networks", []):
         try:
@@ -75,6 +84,15 @@ def load_scope(path: Path, today: date | None = None) -> Scope:
     if not hosts and not networks:
         raise ScopeError("scope lists no targets")
     return Scope(authorization=auth, hosts=hosts, networks=networks, scoring=data.get("scoring", {}))
+
+
+def is_single_host(text: str) -> bool:
+    """Return True for one IP address or one DNS name; ranges and option-like strings fail."""
+    try:
+        ipaddress.ip_address(text)
+    except ValueError:
+        return HOSTNAME_RE.fullmatch(text) is not None
+    return True
 
 
 def check_target(scope: Scope, target: str) -> None:
