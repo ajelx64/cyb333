@@ -109,6 +109,7 @@ def header_html(meta: dict) -> str:
         ["Scan window", f"{_e(meta.get('scan_start'))} to {_e(meta.get('scan_end'))}"],
         ["Report generated", _e(meta.get("report_generated"))],
         ["Targets", _e(", ".join(meta.get("targets", [])))],
+        ["Hosts that responded", _e(meta.get("hosts_responded"))],
         ["Tool version", _e(meta.get("tool_version"))],
     ]
     return ('<div class="vt-banner">CONFIDENTIAL: contains vulnerability details</div>'

@@ -46,6 +46,24 @@ def run_scan(cmd: list[str]) -> None:
         raise ScanError(f"nmap exited with {result.returncode}: {result.stderr.strip()}")
 
 
+def host_counts(xml_text: str) -> tuple[int, int]:
+    """Return (hosts that responded, hosts scanned); raise ScanError if none responded.
+
+    Nmap exits 0 even when every target is down, so without this check an unreachable host
+    would produce a report that says no vulnerabilities were found.
+    """
+    try:
+        hosts = ET.fromstring(xml_text).find("runstats/hosts")
+    except ET.ParseError as exc:
+        raise ScanError(f"Nmap's XML output is incomplete: {exc}") from None
+    if hosts is None:
+        raise ScanError("Nmap's XML output has no host summary, so the scan did not finish")
+    up, total = int(hosts.get("up", "0")), int(hosts.get("total", "0"))
+    if up == 0:
+        raise ScanError("no target responded, so nothing was assessed. Check the address and the network")
+    return up, total
+
+
 def parse_nmap_xml(xml_text: str) -> list[Finding]:
     """Return one Finding per (host, port, CVE) found by vulners on open ports."""
     root = ET.fromstring(xml_text)

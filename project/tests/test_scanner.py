@@ -4,7 +4,7 @@
 import pytest
 
 from vulntriage import scanner
-from vulntriage.scanner import ScanError, build_command, parse_nmap_xml
+from vulntriage.scanner import ScanError, build_command, host_counts, parse_nmap_xml
 
 
 def test_build_command_is_unprivileged_and_rate_limited(tmp_path):
@@ -39,3 +39,21 @@ def test_targets_follow_end_of_options_marker(tmp_path):
     assert cmd[-3:] == ["--", "192.168.56.10", "lab-server.local"]
 
 
+def test_host_counts_reads_the_scan_summary(nmap_xml):
+    """The number of responding hosts comes from Nmap's own summary."""
+    assert host_counts(nmap_xml) == (1, 1)
+
+
+@pytest.mark.parametrize(
+    ("xml", "reason"),
+    [
+        ('<nmaprun><runstats><hosts up="0" down="1" total="1"/></runstats></nmaprun>', "no target responded"),
+        ('<nmaprun><runstats><hosts up="0" down="0" total="0"/></runstats></nmaprun>', "no target responded"),
+        ("<nmaprun></nmaprun>", "did not finish"),
+        ("<nmaprun><host>", "incomplete"),
+    ],
+)
+def test_scan_that_assessed_nothing_is_an_error(xml, reason):
+    """A down host, an unresolved name, or a cut-off scan is never treated as a clean result."""
+    with pytest.raises(ScanError, match=reason):
+        host_counts(xml)

@@ -51,4 +51,5 @@
       </port>
     </ports>
   </host>
+  <runstats><hosts up="1" down="0" total="1"/></runstats>
 </nmaprun>
