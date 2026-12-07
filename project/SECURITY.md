@@ -8,13 +8,13 @@ test, and stay within the dates and targets that permission covers. Unauthorized
 the law or your provider's terms of service.
 
 The scope file is where this is enforced. `vt` refuses targets that are not listed, authorizations
-that have expired, and ranges larger than a /24. It uses an unprivileged TCP connect scan at a
-capped rate and runs no exploit scripts.
+that have expired, and ranges larger than a /24. It uses an unprivileged TCP connect scan,
+limits the rate of port probes, and runs no exploit scripts.
 
 ## Handling results
 
 Scan results and reports list systems and their weaknesses. `vt` makes those files readable only by
-you, and git ignores them. Share a report only with people who need it.
+you, and git ignores the default folders. Share a report only with people who need it.
 
 ## Secrets
 
