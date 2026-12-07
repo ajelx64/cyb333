@@ -102,4 +102,33 @@ def test_run_goes_from_scan_to_report(tmp_path, nmap_xml, fake_http, monkeypatch
     assert cli.main(["run", "--scope", write_scope(tmp_path), "--execute"]) == 3
     [report] = (tmp_path / "reports").glob("*/report.html")
     # The fixture lists the SSH finding first, so this line is only right if scoring sorted the list.
-    assert "Most urgent: CVE-2021-41773" in report.read_text(encoding="utf-8")
+    html = report.read_text(encoding="utf-8")
+    assert "Most urgent: CVE-2021-41773" in html
+    assert "1 of 1" in html
+
+
+def test_unreachable_target_fails_instead_of_reporting_all_clear(tmp_path, capsys, monkeypatch):
+    """When no host responds, vt exits 1 and never writes a report that looks clean."""
+    def scan_of_a_down_host(command):
+        xml = '<nmaprun><runstats><hosts up="0" down="1" total="1"/></runstats></nmaprun>'
+        Path(command[command.index("-oX") + 1]).write_text(xml, encoding="utf-8")
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(cli, "nmap_version", lambda: "Nmap (test)")
+    monkeypatch.setattr(cli, "run_scan", scan_of_a_down_host)
+    monkeypatch.setattr(cli, "Http", lambda: pytest.fail("enrichment ran after a failed scan"))
+    assert cli.main(["run", "--scope", write_scope(tmp_path), "--execute"]) == 1
+    assert "no target responded" in capsys.readouterr().err
+    assert not (tmp_path / "reports").exists()
+
+
+def test_ctrl_c_prints_one_line(tmp_path, capsys, monkeypatch):
+    """Stopping a scan with Ctrl+C exits 1 without a traceback."""
+    def interrupted(_command):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(cli, "nmap_version", lambda: "Nmap (test)")
+    monkeypatch.setattr(cli, "run_scan", interrupted)
+    args = ["scan", "--scope", write_scope(tmp_path), "--out-dir", str(tmp_path / "scans"), "--execute"]
+    assert cli.main(args) == 1
+    assert capsys.readouterr().err == "vt: stopped by Ctrl+C\n"

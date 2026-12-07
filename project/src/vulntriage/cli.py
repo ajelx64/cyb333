@@ -20,7 +20,7 @@ from . import __version__
 from .enrich import Cache, Http, enrich
 from .models import load_doc, save_doc
 from .report import ReportError, build_report
-from .scanner import ScanError, build_command, nmap_version, parse_nmap_xml, run_scan
+from .scanner import ScanError, build_command, host_counts, nmap_version, parse_nmap_xml, run_scan
 from .scope import ScopeError, check_target, load_scope
 from .score import Thresholds, score_findings
 
@@ -68,11 +68,15 @@ def cmd_scan(args) -> tuple[int, Path | None]:
     run_scan(command)
     end = _now()
     os.chmod(xml_path, 0o600)
-    findings = parse_nmap_xml(xml_path.read_text(encoding="utf-8"))
+    xml_text = xml_path.read_text(encoding="utf-8")
+    up, total = host_counts(xml_text)
+    findings = parse_nmap_xml(xml_text)
     meta = {"tool_version": __version__, "tool_commit": _tool_commit(), "authorization": auth,
             "targets": targets, "scoring": scope.scoring, "nmap_command": " ".join(command),
-            "nmap_version": version, "scan_start": start, "scan_end": end}
+            "nmap_version": version, "scan_start": start, "scan_end": end,
+            "hosts_responded": f"{up} of {total}"}
     save_doc(run_dir / "scan.json", meta, findings)
+    print(f"{up} of {total} host(s) responded.")
     print(f"Scan saved: {run_dir / 'scan.json'} ({len(findings)} finding(s))")
     return OK, run_dir
 
@@ -176,6 +180,9 @@ def main(argv: list[str] | None = None) -> int:
         return REFUSED
     except (ScanError, ReportError) as exc:
         print(f"vt: {exc}", file=sys.stderr)
+        return FAIL
+    except KeyboardInterrupt:
+        print("vt: stopped by Ctrl+C", file=sys.stderr)
         return FAIL
     except Exception as exc:  # last resort: one line instead of a traceback
         print(f"vt: unexpected error: {exc}", file=sys.stderr)
