@@ -31,6 +31,7 @@ counts = rd.tier_counts(findings)
 fig, ax = plt.subplots(figsize=(6, 2.5))
 ax.bar(list(counts), list(counts.values()), color=["#b22222", "#e67e22", "#f1c40f", "#3498db", "#95a5a6"])
 ax.set_ylabel("Findings")
+ax.yaxis.get_major_locator().set_params(integer=True)  # counts are whole numbers
 ax.set_title("Findings by priority tier")
 plt.show()"""
 

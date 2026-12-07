@@ -29,3 +29,5 @@ def test_report_builds_code_free_html(tmp_path):
                     "CONFIDENTIAL"):
         assert section in html
     assert "load_doc(" not in html
+    assert "<script" not in html.lower() and "cdnjs" not in html
+    assert "Content-Security-Policy" in html

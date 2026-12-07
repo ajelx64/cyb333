@@ -8,10 +8,18 @@ other stages do not need them), the template notebook inside this package.
 from __future__ import annotations
 
 import os
+import re
 from importlib.resources import files
 from pathlib import Path
 
 TEMPLATE = files("vulntriage") / "templates" / "report_template.ipynb"
+# The report needs no scripts. This policy blocks any script that escaping missed, and opening the
+# file fetches nothing from the internet, so a confidential report never announces it was opened.
+CSP = ('<meta http-equiv="Content-Security-Policy" '
+       "content=\"default-src 'none'; img-src data:; style-src 'unsafe-inline'\">")
+# nbconvert's page also carries inline scripts (MathJax setup, a Mermaid loader that imports from a
+# CDN). The report uses none of them, so every script element is removed.
+SCRIPT_ELEMENT = re.compile(r"<script\b[^>]*>.*?</script>", re.DOTALL | re.IGNORECASE)
 
 
 class ReportError(Exception):
@@ -19,7 +27,7 @@ class ReportError(Exception):
 
 
 def build_report(scored_path: Path, out_dir: Path) -> Path:
-    """Execute the template against scored_path and write a code-free report.html."""
+    """Execute the template against scored_path and write a code-free, script-free report.html."""
     import papermill as pm
     from nbconvert import HTMLExporter
     from papermill.exceptions import PapermillExecutionError
@@ -44,6 +52,10 @@ def build_report(scored_path: Path, out_dir: Path) -> Path:
     exporter.exclude_input_prompt = True
     exporter.exclude_output_prompt = True
     body, _ = exporter.from_filename(str(executed))
+
+    # Step 3: make the file self-contained: no scripts at all, and a policy that would block any
+    body = SCRIPT_ELEMENT.sub("", body)
+    body = body.replace("<head>", "<head>\n" + CSP, 1)
     html = out_dir / "report.html"
     html.write_text(body, encoding="utf-8")
     for path in (executed, html):

@@ -22,7 +22,7 @@ STYLE = """<style>
 .vt-bluf{border:3px solid #7a1f1f;background:#fff4f4;padding:10px 16px;margin:16px 0}
 .vt-bluf li{margin:4px 0}
 table.vt{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0}
-table.vt th,table.vt td{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}
+table.vt th,table.vt td{border:1px solid #ccc;padding:4px 6px;text-align:left !important;vertical-align:top}
 tr.PRI-1{background:#f8d0d0} tr.PRI-2{background:#fde2c4} tr.PRI-3{background:#fff3c4}
 @media print{h2{page-break-before:always} .vt-banner,tr.PRI-1,tr.PRI-2,tr.PRI-3{print-color-adjust:exact}}
 </style>"""
